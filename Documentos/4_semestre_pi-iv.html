@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L-CAD | Laboratório de Ciência e Análise de Dados</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Montserrat:wght@500;600;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ==========================================================================
+           VARIÁVEIS E RESET
+           ========================================================================== */
+        :root {
+            --bg-dark: #080B12;
+            --blue-neon: #1E88E5;
+            --blue-corp: #42A5F5;
+            --blue-light: #64B5F6;
+            --text-white: #ffffff;
+            --text-gray: #b0bec5;
+            
+            --font-title: 'Poppins', sans-serif;
+            --font-subtitle: 'Montserrat', sans-serif;
+            --font-body: 'Inter', sans-serif;
+
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-gray);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-title);
+            color: var(--text-white);
+        }
+
+        /* ==========================================================================
+           BACKGROUND PARALLAX AVANÇADO E PARTÍCULAS
+           ========================================================================== */
+        #parallax-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        #parallax-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 250vw; /* Ultrawide para permitir scroll horizontal */
+            height: 100%;
+            background: url('https://i.ibb.co/5QB1Zgg/54163774891-9c523ea092-o.png') left center / cover no-repeat;
+            will-change: transform;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, rgba(8, 11, 18, 0.95) 0%, rgba(8, 11, 18, 0.8) 100%);
+            z-index: -1;
+        }
+
+        /* Partículas CSS discretas */
+        .particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(var(--blue-light) 1px, transparent 1px),
+                radial-gradient(var(--blue-corp) 1px, transparent 1px);
+            background-size: 100px 100px, 150px 150px;
+            background-position: 0 0, 50px 50px;
+            opacity: 0.05;
+            animation: moveParticles 60s linear infinite;
+        }
+        @keyframes moveParticles {
+            0% { background-position: 0 0, 50px 50px; }
+            100% { background-position: 1000px 1000px, 1050px 1050px; }
+        }
+
+        /* ==========================================================================
+           UI ELEMENTS (Navbar, Barra de Progresso, Botões, Cards)
+           ========================================================================== */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--blue-neon), var(--blue-light));
+            width: 0%;
+            z-index: 1000;
+            box-shadow: 0 0 10px var(--blue-neon);
+        }
+
+        nav {
+            position: fixed;
+            top: 4px; /* Abaixo da progress bar */
+            width: 100%;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 999;
+            transition: background 0.3s, backdrop-filter 0.3s;
+        }
+
+        nav.scrolled {
+            background: rgba(8, 11, 18, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .nav-logo {
+            height: 40px;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 12px 30px;
+            background: rgba(30, 136, 229, 0.1);
+            color: var(--blue-light);
+            text-decoration: none;
+            font-family: var(--font-subtitle);
+            font-weight: 600;
+            border: 1px solid var(--blue-neon);
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(30, 136, 229, 0.2);
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--blue-neon);
+            color: var(--text-white);
+            box-shadow: 0 0 25px rgba(30, 136, 229, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(66, 165, 245, 0.4);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(30, 136, 229, 0.15);
+        }
+
+        section {
+            padding: 100px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(30, 136, 229, 0.3);
+        }
+
+        .section-title span {
+            color: var(--blue-corp);
+        }
+
+        /* ==========================================================================
+           CLASSES DE ANIMAÇÃO (Intersection Observer)
+           ========================================================================== */
+        .anim {
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .fade-up { transform: translateY(50px); }
+        .fade-left { transform: translateX(-50px); }
+        .fade-right { transform: translateX(50px); }
+        .scale-in { transform: scale(0.9); }
+        
+        .anim.visible {
+            opacity: 1;
+            transform: translate(0) scale(1);
+        }
+
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+
+        /* ==========================================================================
+           ESTILOS ESPECÍFICOS DAS SEÇÕES
+           ========================================================================== */
+        /* Hero */
+        #hero {
+            align-items: center;
+            text-align: center;
+        }
+        .hero-logo { width: 180px; margin-bottom: 30px; filter: drop-shadow(0 0 15px rgba(255,255,255,0.2)); }
+        #hero h1 { font-size: 3.5rem; font-weight: 800; margin-bottom: 10px; line-height: 1.1; }
+        #hero h2 { font-size: 1.5rem; color: var(--blue-corp); font-family: var(--font-subtitle); margin-bottom: 30px; font-weight: 500;}
+        .team-info { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; margin-bottom: 40px; color: var(--text-gray); }
+        .team-info div { text-align: center; }
+        .team-info h4 { font-size: 0.9rem; color: var(--blue-light); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Timeline (Evolução) */
+        .timeline { position: relative; max-width: 800px; margin: 0 auto; }
+        .timeline::before { content: ''; position: absolute; left: 50%; width: 2px; height: 100%; background: var(--glass-border); transform: translateX(-50%); }
+        .timeline-item { width: 50%; padding: 20px 40px; position: relative; }
+        .timeline-item:nth-child(odd) { left: 0; text-align: right; }
+        .timeline-item:nth-child(even) { left: 50%; text-align: left; }
+        .timeline-dot { position: absolute; top: 30px; width: 16px; height: 16px; background: var(--blue-neon); border-radius: 50%; box-shadow: 0 0 10px var(--blue-neon); }
+        .timeline-item:nth-child(odd) .timeline-dot { right: -8px; }
+        .timeline-item:nth-child(even) .timeline-dot { left: -8px; }
+        .timeline-item h3 { color: var(--blue-corp); margin-bottom: 10px; font-family: var(--font-subtitle); }
+        .timeline-item ul { list-style: none; display: inline-block; text-align: left; }
+        .timeline-item ul li::before { content: '▹'; color: var(--blue-light); margin-right: 8px; }
+        
+        .timeline-item.highlight .glass-card {
+            border-color: var(--blue-neon);
+            box-shadow: 0 0 30px rgba(30, 136, 229, 0.2) inset, 0 0 20px rgba(30, 136, 229, 0.3);
+        }
+        .timeline-item.highlight .timeline-dot {
+            background: #fff;
+            box-shadow: 0 0 20px #fff, 0 0 40px var(--blue-neon);
+            transform: scale(1.3);
+        }
+
+        /* Visão Geral */
+        .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .overview-card { text-align: center; }
+        .overview-card i { font-size: 2.5rem; color: var(--blue-corp); margin-bottom: 20px; text-shadow: 0 0 15px rgba(66, 165, 245, 0.5); }
+
+        /* Arquitetura */
+        .arch-container { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px; padding: 40px 0; }
+        .arch-box { 
+            background: rgba(10, 25, 47, 0.7); border: 1px solid var(--blue-corp); 
+            padding: 20px; border-radius: 12px; text-align: center; width: 150px;
+            position: relative; z-index: 2;
+            box-shadow: 0 0 15px rgba(30, 136, 229, 0.1);
+        }
+        .arch-box h4 { font-size: 1rem; margin-bottom: 5px; }
+        .arch-box p { font-size: 0.75rem; color: var(--text-gray); }
+        .arch-box i { font-size: 2rem; color: var(--blue-light); margin-bottom: 10px; }
+        .arch-arrow {
+            color: var(--blue-neon); font-size: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+        
+        .layer-box { border-color: #ffd700; background: rgba(255, 215, 0, 0.05); } /* Gold */
+        .layer-box.silver { border-color: #c0c0c0; background: rgba(192, 192, 192, 0.05); }
+        .layer-box.bronze { border-color: #cd7f32; background: rgba(205, 127, 50, 0.05); }
+
+        @keyframes pulse {
+            0% { opacity: 0.3; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.1); text-shadow: 0 0 10px var(--blue-neon); }
+            100% { opacity: 0.3; transform: scale(0.9); }
+        }
+
+        /* Tecnologias */
+        .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; }
+        .tech-card { display: flex; align-items: center; gap: 15px; padding: 20px; }
+        .tech-card i { font-size: 2.5rem; color: var(--blue-corp); }
+        .tech-card div h3 { font-size: 1.1rem; margin-bottom: 5px; }
+        .tech-card div p { font-size: 0.85rem; }
+
+        /* Dashboard (A SEÇÃO MAIS IMPORTANTE) */
+        #dashboard { text-align: center; }
+        .dash-intro { max-width: 800px; margin: 0 auto 40px auto; font-size: 1.2rem; }
+        #dashboard-container {
+            width: 100%;
+            min-height: 800px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px dashed rgba(66, 165, 245, 0.3);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 0 50px rgba(30, 136, 229, 0.1) inset;
+            backdrop-filter: blur(5px);
+            transition: all 0.5s ease;
+        }
+        #dashboard-container:hover {
+            border-color: var(--blue-neon);
+            box-shadow: 0 0 50px rgba(30, 136, 229, 0.2) inset, 0 0 30px rgba(30,136,229,0.2);
+        }
+        .dash-placeholder i { font-size: 4rem; color: rgba(255,255,255,0.2); margin-bottom: 20px; }
+        .dash-placeholder h3 { font-family: var(--font-body); font-weight: 300; letter-spacing: 1px; color: rgba(255,255,255,0.6); }
+        .dash-glow {
+            position: absolute; width: 300px; height: 300px; background: var(--blue-neon);
+            filter: blur(150px); opacity: 0.15; z-index: -1; pointer-events: none;
+        }
+
+        /* Desafios (Accordion) */
+        .accordion { display: flex; flex-direction: column; gap: 15px; max-width: 900px; margin: 0 auto; width: 100%; }
+        .accordion-item { border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass-bg); overflow: hidden; }
+        .accordion-header {
+            width: 100%; text-align: left; padding: 20px 30px; background: transparent; border: none;
+            color: var(--text-white); font-family: var(--font-title); font-size: 1.8rem; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; transition: background 0.3s;
+        }
+        .accordion-header:hover { background: rgba(255,255,255,0.05); }
+        .accordion-header i { transition: transform 0.3s; color: var(--blue-corp); }
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; background: rgba(0,0,0,0.2); font-size: 1.6rem;  }
+        .accordion-content p { padding: 0 30px 20px 30px; color: var(--blue-light); }
+        .accordion-content p strong { color: var(--text-white); margin-right: 5px; }
+        .accordion-item.active .accordion-header i { transform: rotate(180deg); color: var(--blue-neon); }
+
+        /* Resultados (Contadores) */
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; text-align: center; }
+        .result-card h3 { font-size: 3rem; color: var(--text-white); margin-bottom: 10px; font-weight: 800; text-shadow: 0 0 20px rgba(30, 136, 229, 0.4); }
+        .result-card span { font-size: 1.5rem; color: var(--blue-neon); }
+        .result-card p { text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+
+        /* Próximos Passos */
+        .next-steps-content { text-align: center; max-width: 800px; margin: 0 auto; position: relative; }
+        .abstract-orb {
+            width: 200px; height: 200px; margin: 40px auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue-neon), transparent);
+            box-shadow: 0 0 50px rgba(30, 136, 229, 0.4), inset 0 0 20px rgba(255,255,255,0.2);
+            animation: orbFloat 6s ease-in-out infinite;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .abstract-orb::after {
+            content: '\f2b5'; /* fa-handshake */
+            font-family: 'FontAwesome'; font-size: 4rem; color: rgba(255,255,255,0.8);
+        }
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); box-shadow: 0 0 80px rgba(30, 136, 229, 0.6), inset 0 0 30px rgba(255,255,255,0.3); }
+        }
+
+        /* Footer */
+        footer { padding: 60px 5%; text-align: center; border-top: 1px solid var(--glass-border); background: rgba(8,11,18,0.9); }
+        .footer-logo { width: 120px; margin-bottom: 20px; filter: grayscale(100%) opacity(0.5); transition: 0.3s; }
+        .footer-logo:hover { filter: grayscale(0%) opacity(1); }
+        footer p { margin-bottom: 5px; font-size: 0.9rem; }
+        .footer-credits { margin-top: 30px; font-size: 0.8rem; color: rgba(255,255,255,0.3); }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            #hero h1 { font-size: 2.2rem; }
+            .timeline::before { left: 20px; }
+            .timeline-item { width: 100%; padding: 20px 0 20px 50px; left: 0 !important; text-align: left !important; }
+            .timeline-dot { left: 12px !important; right: auto !important; }
+            #dashboard-container { min-height: 500px; }
+            .arch-container { flex-direction: column; }
+            .arch-arrow { transform: rotate(90deg); margin: 10px 0; }
+        }
+
+        /* Temporizador Ampulheta */
+        #vector-timer {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 999999;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        .hourglass-container {
+            width: 28px;
+            height: 38px;
+            position: relative;
+            background-color: rgba(255,255,255,0.15);
+            mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M32 0C14.3 0 0 14.3 0 32S14.3 64 32 64l0 11c0 42.4 16.9 83.1 46.9 113.1L146.7 256 78.9 323.9C48.9 353.9 32 394.6 32 437l0 11c-17.7 0-32 14.3-32 32s14.3 32 32 32l320 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l0-11c0-42.4-16.9-83.1-46.9-113.1L237.3 256l67.8-67.9c30-30 46.9-70.7 46.9-113.1l0-11c17.7 0 32-14.3 32-32s-14.3-32-32-32L32 0z'/%3E%3C/svg%3E");
+            mask-size: contain;
+            mask-repeat: no-repeat;
+            mask-position: center;
+            -webkit-mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M32 0C14.3 0 0 14.3 0 32S14.3 64 32 64l0 11c0 42.4 16.9 83.1 46.9 113.1L146.7 256 78.9 323.9C48.9 353.9 32 394.6 32 437l0 11c-17.7 0-32 14.3-32 32s14.3 32 32 32l320 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l0-11c0-42.4-16.9-83.1-46.9-113.1L237.3 256l67.8-67.9c30-30 46.9-70.7 46.9-113.1l0-11c17.7 0 32-14.3 32-32s-14.3-32-32-32L32 0z'/%3E%3C/svg%3E");
+            -webkit-mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+        }
+        .hourglass-top-sand, .hourglass-bottom-sand {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            background-color: var(--blue-neon);
+            transition: height 1s linear, background-color 0.3s ease;
+        }
+        .hourglass-top-sand {
+            bottom: 50%;
+            height: 50%;
+        }
+        .hourglass-bottom-sand {
+            bottom: 0;
+            height: 0%;
+        }
+        .timer-blinking-blue {
+            animation: blink-blue 0.8s infinite alternate;
+        }
+        @keyframes blink-blue {
+            from { box-shadow: 0 0 20px var(--blue-neon); }
+            to { box-shadow: 0 0 5px rgba(30,136,229,0.2); }
+        }
+        .timer-blinking-red {
+            animation: blink-red 0.5s infinite alternate;
+        }
+        @keyframes blink-red {
+            from { box-shadow: 0 0 20px #ff3333; }
+            to { box-shadow: 0 0 5px rgba(255,51,51,0.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="vector-timer">
+        <div class="hourglass-container">
+            <div class="hourglass-top-sand"></div>
+            <div class="hourglass-bottom-sand"></div>
+        </div>
+    </div>
+
+    <div id="progress-bar"></div>
+
+    <div id="parallax-container">
+        <div id="parallax-bg"></div>
+    </div>
+    <div class="overlay"></div>
+    <div class="particles"></div>
+
+    <nav id="navbar">
+        <img src="https://i.ibb.co/VYByKS8K/logo.png" alt="L-CAD Logo" class="nav-logo">
+        <a href="#dashboard" class="btn-primary" style="padding: 8px 20px; font-size: 0.85rem;">Ver Dashboard</a>
+    </nav>
+
+    <section id="hero">
+        <img src="https://i.ibb.co/VYByKS8K/logo.png" alt="L-CAD Logo" class="hero-logo anim fade-up">
+        <h1 class="anim fade-up delay-1">L-CAD</h1>
+        <h2 class="anim fade-up delay-2">Laboratório de Ciência e Análise de Dados</h2>
+        <p class="anim fade-up delay-3" style="max-width: 600px; margin: 0 auto 40px auto;">
+            Projeto Integrador IV<br>Curso Superior de Ciência de Dados para Negócios
+        </p>
+
+        <div class="team-info anim fade-up delay-4">
+            <div>
+                <h4>Equipe</h4>
+                <p>Allan Queiroz<br>Bruno Correa<br>Pedro Valadares<br>Samuel Paes</p>
+            </div>
+            <div>
+                <h4>Professor</h4>
+                <p>Benir Pistille Falcão</p>
+            </div>
+        </div>
+
+        <a href="#evolucao" class="btn-primary anim scale-in delay-4">Conheça nossa trajetória</a>
+    </section>
+
+    <section id="evolucao">
+        <h2 class="section-title anim fade-up">Nossa <span>Evolução</span></h2>
+        
+        <div class="timeline">
+            <div class="timeline-item anim fade-right">
+                <div class="timeline-dot"></div>
+                <div class="glass-card">
+                    <h3>1º Semestre</h3>
+                    <ul>
+                        <li>Fundação da empresa</li>
+                        <li>Nome original: <em>Insight Lab</em></li>
+                        <li>Pesquisa de mercado</li>
+                        <li>Definição do modelo de negócio</li>
+                        <li>Protótipos iniciais</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="timeline-item anim fade-left">
+                <div class="timeline-dot"></div>
+                <div class="glass-card">
+                    <h3>2º Semestre</h3>
+                    <ul>
+                        <li>Atendimento ao setor de bares e restaurantes</li>
+                        <li>Primeiros clientes</li>
+                        <li>Primeiras análises de dados</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="timeline-item anim fade-right">
+                <div class="timeline-dot"></div>
+                <div class="glass-card">
+                    <h3>3º Semestre</h3>
+                    <ul>
+                        <li>Mudança estratégica de mercado</li>
+                        <li>Entrada no varejo</li>
+                        <li>Análises de faturamento</li>
+                        <li>Empresa de roupas, calçados e confecções</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="timeline-item highlight anim fade-left">
+                <div class="timeline-dot"></div>
+                <div class="glass-card">
+                    <h3>4º Semestre (Atual)</h3>
+                    <ul>
+                        <li>Consolidação da consultoria</li>
+                        <li>Projeto de análise de estoque</li>
+                        <li>Estruturação de arquitetura moderna de dados</li>
+                        <li>Dashboard executivo</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="visao-geral">
+        <h2 class="section-title anim fade-up">Análise Inteligente de <span>Estoque</span></h2>
+        
+        <div class="overview-grid">
+            <div class="glass-card overview-card anim fade-up delay-1">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <h3>Transformação de Dados</h3>
+                <p>Conversão de dados brutos e complexos em informação estratégica pronta para consumo gerencial.</p>
+            </div>
+            <div class="glass-card overview-card anim fade-up delay-2">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <h3>Controle de Estoque</h3>
+                <p>Monitoramento rigoroso de SKUs, garantindo integridade e rastreabilidade total dos produtos.</p>
+            </div>
+            <div class="glass-card overview-card anim fade-up delay-3">
+                <i class="fa-solid fa-chess-knight"></i>
+                <h3>Apoio à Decisão</h3>
+                <p>Fornecimento de indicadores gerenciais precisos que embasam a tomada de decisão no varejo.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="arquitetura">
+        <h2 class="section-title anim fade-up">Arquitetura da <span>Solução</span></h2>
+        
+        <div style="position: relative; margin-top: 60px; padding-top: 40px; border: 1px solid rgba(0, 121, 191, 0.5); border-bottom: none; border-radius: 20px 20px 0 0; width: 100%;">
+            <div class="arch-box" style="position: absolute; top: -45px; left: 50%; transform: translateX(-50%); background: rgba(10, 25, 47, 1); border-color: #0079BF; z-index: 10; box-shadow: 0 0 20px rgba(0, 121, 191, 0.3);">
+                <i class="fa-brands fa-trello" style="color: #0079BF;"></i><h4>Trello</h4><p>Gestão do Projeto</p>
+            </div>
+            <div class="arch-container anim scale-in delay-1" style="padding-top: 0;">
+                <div class="arch-box"><i class="fa-solid fa-database"></i><h4>ERP</h4><p>Sistema Origem</p></div>
+                <i class="fa-solid fa-angle-right arch-arrow"></i>
+                
+                <div class="arch-box"><i class="fa-brands fa-python"></i><h4>Python</h4><p>Ingestão/Tratamento</p></div>
+                <i class="fa-solid fa-angle-right arch-arrow"></i>
+                
+                <div class="arch-box"><i class="fa-brands fa-google-drive"></i><h4>GCS</h4><p>Storage</p></div>
+                <i class="fa-solid fa-angle-right arch-arrow"></i>
+                
+                <div class="arch-box bq-group" style="background: rgba(10, 25, 47, 0.8); border: 2px solid var(--blue-corp); border-radius: 16px; padding: 20px; text-align: center; max-width: 400px;">
+                    <div style="margin-bottom: 25px;">
+                        <i class="fa-solid fa-magnifying-glass-chart" style="color: var(--blue-corp); font-size: 2.5rem;"></i>
+                        <h4 style="margin-top: 10px; font-size: 1.4rem;">BigQuery</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-gray);">Data Warehouse</p>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                        <div class="arch-box layer-box bronze" style="margin: 0; width: 85%; max-width: 250px;"><h4>Bronze</h4><p>Dados Brutos</p></div>
+                        <i class="fa-solid fa-angle-down arch-arrow" style="margin: 0;"></i>
+                        <div class="arch-box layer-box silver" style="margin: 0; width: 85%; max-width: 250px;"><h4>Silver</h4><p>Limpeza e SKU</p></div>
+                        <i class="fa-solid fa-angle-down arch-arrow" style="margin: 0;"></i>
+                        <div class="arch-box layer-box gold" style="margin: 0; width: 85%; max-width: 250px;"><h4>Gold</h4><p>Tabela Flat</p></div>
+                    </div>
+                </div>
+                
+                <i class="fa-solid fa-angle-right arch-arrow"></i>
+                
+                <div class="arch-box" style="border-color: var(--blue-neon); box-shadow: 0 0 20px rgba(30,136,229,0.4);">
+                    <i class="fa-solid fa-chart-line"></i><h4>Looker Studio</h4><p>Visualização</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tecnologias">
+        <h2 class="section-title anim fade-up">Tecnologias <span>Utilizadas</span></h2>
+        
+        <div class="tech-grid" style="display: flex; flex-direction: column; align-items: center; gap: 40px;">
+            <div class="anim fade-up delay-1" style="width: 100%; max-width: 800px;">
+                <img src="https://i.ibb.co/0jg64HF8/bucket-lcad.png" alt="Bucket no Cloud Storage" style="width: 100%; border-radius: 12px; box-shadow: 0 0 20px rgba(30, 136, 229, 0.3); border: 1px solid var(--glass-border);">
+            </div>
+            <div class="anim fade-up delay-2" style="width: 100%; max-width: 800px;">
+                <img src="https://i.ibb.co/15N6NVM/biqquery-lcad.png" alt="BigQuery no Google Cloud" style="width: 100%; border-radius: 12px; box-shadow: 0 0 20px rgba(30, 136, 229, 0.3); border: 1px solid var(--glass-border);">
+            </div>
+        </div>
+    </section>
+
+    <section id="dashboard">
+        <h2 class="section-title anim fade-up">Dashboard <span>Analítico</span></h2>
+        <p class="dash-intro anim fade-up delay-1">
+            O resultado de toda a arquitetura desenvolvida pela equipe pode ser visualizado através do dashboard analítico abaixo.
+        </p>
+
+        <div id="dashboard-container" class="anim scale-in delay-2">
+            <div class="dash-glow"></div>
+            <div id="dash-wrapper" style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; z-index: 10; position: relative; border-radius: 15px;">
+                <button id="btn-fullscreen" class="btn-primary" style="position: absolute; top: 20px; right: 5%; z-index: 20; padding: 10px 20px; font-size: 0.9rem; background: rgba(8,11,18,0.9); backdrop-filter: blur(10px);">
+                    <i class="fa-solid fa-expand"></i> Tela Cheia
+                </button>
+                <iframe id="dash-iframe" width="100%" height="700" src="https://datastudio.google.com/embed/reporting/4ff9965a-7442-403d-bb9b-e596f71d01ca/page/p_dpvjmrw63d" frameborder="0" style="border:0; width: 90%; height: 700px; max-width: 1200px; border-radius: 15px; box-shadow: 0 0 30px rgba(0,0,0,0.5);" sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <section id="desafios" style="height: 400vh; padding: 0; display: block; max-width: none;">
+        <div class="sticky-container" style="position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; max-width: 1400px; margin: 0 auto; padding: 0 5%;">
+            <h2 class="section-title anim fade-up">Desafios e <span>Soluções</span></h2>
+            
+            <div class="accordion anim fade-up delay-1" style="width: 100%;">
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    Infraestrutura e acesso limitado ao ERP
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="accordion-content">
+                    <p><strong>Solução:</strong> Utilização de Python com script de particionamento e rotina de upload automático dos lotes diretamente para o Google Cloud Storage (GCS).</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    Criação de SKU e tratamento de duplicidades
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="accordion-content">
+                    <p><strong>Solução:</strong> Geração de identificador único composto baseado em atributos do produto e aplicação de função window <code>ROW_NUMBER()</code> no SQL para eliminação de registros duplicados.</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    Qualidade dos dados inconsistente
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="accordion-content">
+                    <p><strong>Solução:</strong> Pipeline de limpeza severa na camada Silver utilizando funções SQL avançadas como <code>TRIM</code>, <code>UPPER</code>, <code>NULLIF</code>, <code>REPLACE</code> e <code>SAFE_CAST</code>.</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    Performance na camada Gold
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="accordion-content">
+                    <p><strong>Solução:</strong> Modelagem e migração estrutural para <em>Tabela Flat</em>, consolidando os dados para simplificar as consultas do BI.</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    Custos imprevistos de Nuvem
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="accordion-content">
+                    <p><strong>Solução:</strong> Planejamento arquitetural voltado para o uso controlado, restrito e monitorado da camada gratuita da Google Cloud Platform (GCP).</p>
+                </div>
+            </div>
+        </div>
+        </div>
+    </section>
+
+    <section id="resultados">
+        <h2 class="section-title anim fade-up">Resultados <span>Obtidos</span></h2>
+        
+        <div class="results-grid">
+            <div class="glass-card result-card anim fade-up delay-1">
+                <h3 class="counter" data-target="100">0</h3><span>%</span>
+                <p>Pipeline Estruturado</p>
+            </div>
+            <div class="glass-card result-card anim fade-up delay-2">
+                <h3 class="counter" data-target="100">0</h3><span>%</span>
+                <p>Dados Padronizados</p>
+            </div>
+            <div class="glass-card result-card anim fade-up delay-3">
+                <h3 class="counter" data-target="100">0</h3><span>%</span>
+                <p>Dashboard Funcional</p>
+            </div>
+            <div class="glass-card result-card anim fade-up delay-4">
+                <h3 class="counter" data-target="100">0</h3><span>%</span>
+                <p>Segurança / Governança</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="proximos-passos">
+        <div class="next-steps-content anim fade-up">
+            <h2 class="section-title" style="margin-bottom: 20px;">Projeto Integrador <span>V</span></h2>
+            <p style="font-size: 1.2rem; margin-bottom: 30px;">
+                A próxima etapa do laboratório poderá ser direcionada para análises de <strong>Recursos Humanos</strong>, expandindo a aplicação de Ciência de Dados para novos domínios organizacionais.
+            </p>
+            <div class="abstract-orb anim scale-in delay-2"></div>
+        </div>
+    </section>
+
+    <footer>
+        <img src="https://i.ibb.co/VYByKS8K/logo.png" alt="L-CAD Logo" class="footer-logo">
+        <h3>L-CAD</h3>
+        <p style="color: var(--blue-corp); font-family: var(--font-subtitle); margin-bottom: 20px;">Laboratório de Ciência e Análise de Dados</p>
+        <p style="font-size: 1.2rem; font-style: italic; color: var(--text-white);">"Transformando dados em decisões."</p>
+        
+        <div class="footer-credits">
+            <p>Projeto Integrador IV | Curso Superior de Ciência de Dados para Negócios</p>
+            <p>Equipe: Allan Queiroz, Bruno Correa, Pedro Valadares, Samuel Paes</p>
+            <p>Professor: Benir Pistille Falcão</p>
+            <p style="margin-top: 20px;">&copy; 2026 L-CAD. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // 1. Barra de Progresso e Navbar Scrolled
+            const progressBar = document.getElementById('progress-bar');
+            const navbar = document.getElementById('navbar');
+
+            function updateScrollState() {
+                // Progresso
+                const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrolled = (winScroll / height) * 100;
+                progressBar.style.width = scrolled + "%";
+
+                // Navbar fundo
+                if (winScroll > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            }
+
+            // 2. Background Parallax Horizontal Suave (requestAnimationFrame)
+            const parallaxBg = document.getElementById('parallax-bg');
+            let ticking = false;
+
+            function updateParallax() {
+                const winScroll = window.scrollY;
+                const docHeight = document.body.scrollHeight - window.innerHeight;
+                const scrollPercent = docHeight > 0 ? (winScroll / docHeight) : 0;
+                
+                // Desloca de 0 até -50vw (horizontalmente)
+                const shiftX = scrollPercent * -50; 
+                
+                // Uso de translate3d para aceleração de hardware (desempenho premium)
+                parallaxBg.style.transform = `translate3d(${shiftX}vw, 0, 0)`;
+                ticking = false;
+            }
+
+            window.addEventListener('scroll', () => {
+                updateScrollState();
+                if (!ticking) {
+                    window.requestAnimationFrame(updateParallax);
+                    ticking = true;
+                }
+            });
+
+            // Chama no carregamento inicial
+            updateScrollState();
+            updateParallax();
+
+            // 3. Animações de Entrada (Intersection Observer)
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        
+                        // 4. Animação dos Contadores (apenas quando visível)
+                        if (entry.target.classList.contains('result-card') && !entry.target.dataset.counted) {
+                            const counterElement = entry.target.querySelector('.counter');
+                            animateCounter(counterElement);
+                            entry.target.dataset.counted = "true";
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.anim').forEach(el => observer.observe(el));
+
+            // Função para animar números (Contadores)
+            function animateCounter(el) {
+                const target = +el.getAttribute('data-target');
+                const duration = 2000; // 2 segundos
+                const stepTime = Math.abs(Math.floor(duration / target));
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += 1;
+                    el.innerText = current;
+                    if (current >= target) {
+                        el.innerText = target;
+                        clearInterval(timer);
+                    }
+                }, stepTime);
+            }
+
+            // 5. Lógica do Accordion (Desafios e Soluções)
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const item = header.parentElement;
+                    const content = header.nextElementSibling;
+                    
+                    // Fecha os outros
+                    document.querySelectorAll('.accordion-item').forEach(otherItem => {
+                        if (otherItem !== item) {
+                            otherItem.classList.remove('active');
+                            otherItem.querySelector('.accordion-content').style.maxHeight = null;
+                        }
+                    });
+
+                    // Toggle do clicado
+                    item.classList.toggle('active');
+                    if (item.classList.contains('active')) {
+                        content.style.maxHeight = content.scrollHeight + "px";
+                    } else {
+                        content.style.maxHeight = null;
+                    }
+                });
+            });
+
+            // 6. Temporizador Ampulheta com Flip
+            const sections = document.querySelectorAll('section');
+            const timerEl = document.getElementById('vector-timer');
+            const container = document.querySelector('.hourglass-container');
+            const topSand = document.querySelector('.hourglass-top-sand');
+            const bottomSand = document.querySelector('.hourglass-bottom-sand');
+            const sectionTimes = [30, 60, 45, 210, 60, 300, 120, 45, 30]; // Segundos por seção
+            
+            let currentSectionIndex = -1;
+            let elapsedSeconds = 0;
+            let timerInterval;
+            let flipTimeout;
+            let timerStarted = false;
+
+            document.addEventListener('dblclick', () => {
+                if (!timerStarted) {
+                    timerStarted = true;
+                    const scrollPos = window.scrollY + window.innerHeight / 2;
+                    let foundIndex = 0;
+                    sections.forEach((sec, index) => {
+                        const top = sec.offsetTop;
+                        const height = sec.offsetHeight;
+                        if (scrollPos >= top && scrollPos < top + height) {
+                            foundIndex = index;
+                        }
+                    });
+                    startSectionTimer(foundIndex);
+                }
+            });
+
+            function beginTimerLogic(index) {
+                currentSectionIndex = index;
+                elapsedSeconds = 0;
+                
+                timerEl.classList.remove('timer-blinking-blue', 'timer-blinking-red');
+                topSand.style.height = '50%';
+                bottomSand.style.height = '0%';
+                topSand.style.backgroundColor = 'var(--blue-neon)';
+                bottomSand.style.backgroundColor = 'var(--blue-neon)';
+                
+                if (timerInterval) clearInterval(timerInterval);
+                
+                timerInterval = setInterval(() => {
+                    elapsedSeconds++;
+                    const limit = sectionTimes[currentSectionIndex] || 60;
+                    
+                    let color = 'var(--blue-neon)';
+                    timerEl.classList.remove('timer-blinking-blue', 'timer-blinking-red');
+                    
+                    if (elapsedSeconds >= limit) {
+                        if (currentSectionIndex !== sections.length - 1) {
+                            color = '#ff3333';
+                            timerEl.classList.add('timer-blinking-red');
+                        }
+                        topSand.style.height = '0%';
+                        bottomSand.style.height = '50%';
+                        topSand.style.backgroundColor = color;
+                        bottomSand.style.backgroundColor = color;
+                    } else {
+                        if (limit - elapsedSeconds <= 10) {
+                            if (currentSectionIndex !== sections.length - 1) {
+                                timerEl.classList.add('timer-blinking-blue');
+                            }
+                        }
+                        const progress = elapsedSeconds / limit;
+                        const topHeight = (1 - progress) * 50;
+                        const bottomHeight = progress * 50;
+                        
+                        topSand.style.height = `${topHeight}%`;
+                        bottomSand.style.height = `${bottomHeight}%`;
+                        topSand.style.backgroundColor = color;
+                        bottomSand.style.backgroundColor = color;
+                    }
+                }, 1000);
+            }
+
+            function startSectionTimer(index) {
+                if (!timerStarted) return;
+                if (index === currentSectionIndex) return;
+                
+                if (currentSectionIndex !== -1) {
+                    if (timerInterval) clearInterval(timerInterval);
+                    if (flipTimeout) {
+                        clearTimeout(flipTimeout);
+                        container.style.transition = 'none';
+                        container.style.transform = 'rotate(0deg)';
+                    }
+                    
+                    // Prepara a areia para o flip (joga toda a areia para baixo instantaneamente)
+                    topSand.style.transition = 'none';
+                    bottomSand.style.transition = 'none';
+                    topSand.style.height = '0%';
+                    bottomSand.style.height = '50%';
+                    
+                    // Força o reflow para aplicar o CSS sem transição
+                    void container.offsetWidth;
+                    
+                    // Gira a ampulheta 180 graus
+                    container.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                    container.style.transform = 'rotate(180deg)';
+                    
+                    currentSectionIndex = index; // Atualiza imediatamente para evitar re-chamadas
+                    
+                    flipTimeout = setTimeout(() => {
+                        // Reseta a rotação invisivelmente
+                        container.style.transition = 'none';
+                        container.style.transform = 'rotate(0deg)';
+                        
+                        // Reseta a areia para o estado inicial (em cima)
+                        topSand.style.height = '50%';
+                        bottomSand.style.height = '0%';
+                        
+                        void container.offsetWidth;
+                        
+                        // Restaura transições e inicia o timer real
+                        topSand.style.transition = 'height 1s linear, background-color 0.3s ease';
+                        bottomSand.style.transition = 'height 1s linear, background-color 0.3s ease';
+                        
+                        flipTimeout = null;
+                        beginTimerLogic(index);
+                    }, 600);
+                } else {
+                    beginTimerLogic(index);
+                }
+            }
+
+            // 7. Scroll Behavior para Desafios e Soluções (Sticky)
+            const desafiosSection = document.getElementById('desafios');
+            const accordionItems = document.querySelectorAll('#desafios .accordion-item');
+
+            window.addEventListener('scroll', () => {
+                // Lógica do Timer por seção
+                const scrollPos = window.scrollY + window.innerHeight / 2;
+                sections.forEach((sec, index) => {
+                    const top = sec.offsetTop;
+                    const height = sec.offsetHeight;
+                    if (scrollPos >= top && scrollPos < top + height) {
+                        startSectionTimer(index);
+                    }
+                });
+
+                // Lógica do Accordion no Scroll (Sticky)
+                if (desafiosSection) {
+                    const desafiosTop = desafiosSection.offsetTop;
+                    const scrollDistance = desafiosSection.offsetHeight - window.innerHeight;
+                    
+                    if (scrollDistance > 0 && window.scrollY >= desafiosTop && window.scrollY <= desafiosTop + scrollDistance) {
+                        const relativeScroll = window.scrollY - desafiosTop;
+                        const progress = relativeScroll / scrollDistance;
+                        
+                        let accIndex = Math.floor(progress * accordionItems.length);
+                        if (accIndex < 0) accIndex = 0;
+                        if (accIndex >= accordionItems.length) accIndex = accordionItems.length - 1;
+                        
+                        accordionItems.forEach((item, i) => {
+                            const content = item.querySelector('.accordion-content');
+                            if (i === accIndex) {
+                                if (!item.classList.contains('active')) {
+                                    item.classList.add('active');
+                                    content.style.maxHeight = content.scrollHeight + "px";
+                                }
+                            } else {
+                                if (item.classList.contains('active')) {
+                                    item.classList.remove('active');
+                                    content.style.maxHeight = null;
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+            
+            // Prevenção do Bug de Scroll do Iframe e Smooth Scroll Seguro
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetEl = document.getElementById(targetId);
+                    if (targetEl) {
+                        window.scrollTo({
+                            top: targetEl.offsetTop,
+                            behavior: 'smooth'
+                        });
+                        // Remove a âncora da URL silenciosamente para evitar que o clique no iframe force um recálculo da página
+                        history.replaceState(null, null, window.location.pathname); 
+                    }
+                });
+            });
+
+            // Lógica de Tela Cheia Customizada (Mantém o Timer Visível)
+            const btnFullscreen = document.getElementById('btn-fullscreen');
+            const dashWrapper = document.getElementById('dash-wrapper');
+            const dashIframe = document.getElementById('dash-iframe');
+
+            if (btnFullscreen && dashWrapper) {
+                btnFullscreen.addEventListener('click', () => {
+                    if (!document.fullscreenElement) {
+                        dashWrapper.requestFullscreen().catch(err => console.error(err));
+                    } else {
+                        document.exitFullscreen();
+                    }
+                });
+
+                document.addEventListener('fullscreenchange', () => {
+                    if (document.fullscreenElement) {
+                        if (document.fullscreenElement.tagName !== 'IFRAME') {
+                            document.fullscreenElement.appendChild(timerEl);
+                        }
+                        if (document.fullscreenElement === dashWrapper) {
+                            btnFullscreen.innerHTML = '<i class="fa-solid fa-compress"></i> Sair';
+                            dashWrapper.style.background = '#080B12';
+                            dashIframe.style.width = '100%';
+                            dashIframe.style.height = '100vh';
+                            dashIframe.style.maxWidth = '100%';
+                            dashIframe.style.borderRadius = '0';
+                        }
+                    } else {
+                        document.body.appendChild(timerEl);
+                        btnFullscreen.innerHTML = '<i class="fa-solid fa-expand"></i> Tela Cheia';
+                        dashWrapper.style.background = 'transparent';
+                        dashIframe.style.width = '90%';
+                        dashIframe.style.height = '700px';
+                        dashIframe.style.maxWidth = '1200px';
+                        dashIframe.style.borderRadius = '15px';
+                    }
+                });
+            }
+
+            // O timer agora só inicializa via duplo clique (dblclick event handler acima)
+        });
+    </script>
+</body>
+</html>
